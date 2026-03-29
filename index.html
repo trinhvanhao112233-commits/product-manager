@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Công việc & Nhân sự</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Màn hình Xác thực (Login / Register) -->
+    <div id="auth-screen" class="auth-wrapper hidden">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button id="tab-login" class="auth-tab active">Đăng nhập</button>
+                <button id="tab-register" class="auth-tab">Tạo tài khoản</button>
+            </div>
+            
+            <!-- Form Đăng nhập -->
+            <form id="form-login" class="auth-form">
+                <h2>Mừng trở lại!</h2>
+                <div class="form-group">
+                    <label>Tài khoản / Username</label>
+                    <input type="text" id="login-username" class="form-control" required placeholder="Tên đăng nhập (VD: admin)">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="login-password" class="form-control" required placeholder="Mật khẩu (VD: admin123)">
+                </div>
+                <div id="login-error" class="error-text hidden">Sai tài khoản hoặc mật khẩu!</div>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Truy cập</button>
+            </form>
+
+            <!-- Form Đăng ký -->
+            <form id="form-register" class="auth-form hidden">
+                <h2>Tạo Tài khoản Nhân sự</h2>
+                <div class="form-group">
+                    <label>Họ và Tên hiển thị</label>
+                    <input type="text" id="reg-name" class="form-control" required placeholder="VD: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label>Tài khoản (Viết liền, không dấu)</label>
+                    <input type="text" id="reg-username" class="form-control" required placeholder="VD: nva_01">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="reg-password" class="form-control" required>
+                </div>
+                <div id="reg-error" class="error-text hidden">Tài khoản này đã tồn tại trên hệ thống!</div>
+                <div id="reg-success" class="success-text hidden" style="color:var(--success-text);font-size:13px;margin-bottom:12px">Đăng ký thành công! Hãy chuyển qua Đăng nhập.</div>
+                <button type="submit" class="btn btn-primary w-100 mt-2">Xác nhận Đăng ký</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Màn hình App Chính -->
+    <div id="app-screen" class="app-container hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i data-lucide="check-square"></i>
+                <h1>Hệ thống Giao Việc Nội Bộ</h1>
+            </div>
+            <div class="user-info-box">
+                <span class="greeting">Xin chào, <b id="current-user-name" style="color:var(--primary-color)"></b> <span id="current-user-role" class="badge"></span></span>
+                <div class="header-actions">
+                    <button id="manage-users-btn" class="btn btn-secondary btn-sm hidden"><i data-lucide="users" style="width:14px;height:14px"></i> Nhân sự</button>
+                    <button id="change-pass-btn" class="btn btn-secondary btn-sm"><i data-lucide="key" style="width:14px;height:14px"></i> Đổi mật khẩu</button>
+                    <button id="violations-btn" class="btn btn-secondary btn-sm"><i data-lucide="alert-triangle" style="width:14px;height:14px"></i> Bảng Lỗi</button>
+                    <button id="logout-btn" class="btn btn-secondary btn-sm"><i data-lucide="log-out" style="width:14px;height:14px"></i> Đăng xuất</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Ca -->
+        <div id="dashboard" class="dashboard">
+            <div class="dashboard-card ca-1">
+                <h3>Ca 1 <small>(08:00 - 13:00)</small></h3>
+                <div class="stats">
+                    <div class="stat-item"><span>Tổng Việc:</span> <b id="stat-c1-total">0</b></div>
+                    <div class="stat-item text-success"><span>Đã xong:</span> <b id="stat-c1-done">0</b></div>
+                    <div class="stat-item text-primary"><span>Đang thực hiện:</span> <b id="stat-c1-processing">0</b></div>
+                    <div class="stat-item text-danger"><span>Chưa ai nhận:</span> <b id="stat-c1-pending">0</b></div>
+                </div>
+            </div>
+            <div class="dashboard-card ca-2">
+                <h3>Ca 2 <small>(13:00 - 18:00)</small></h3>
+                <div class="stats">
+                    <div class="stat-item"><span>Tổng Việc:</span> <b id="stat-c2-total">0</b></div>
+                    <div class="stat-item text-success"><span>Đã xong:</span> <b id="stat-c2-done">0</b></div>
+                    <div class="stat-item text-primary"><span>Đang thực hiện:</span> <b id="stat-c2-processing">0</b></div>
+                    <div class="stat-item text-danger"><span>Chưa ai nhận:</span> <b id="stat-c2-pending">0</b></div>
+                </div>
+            </div>
+            <div class="dashboard-card ca-3">
+                <h3>Ca 3 <small>(18:00 - 23:00)</small></h3>
+                <div class="stats">
+                    <div class="stat-item"><span>Tổng Việc:</span> <b id="stat-c3-total">0</b></div>
+                    <div class="stat-item text-success"><span>Đã xong:</span> <b id="stat-c3-done">0</b></div>
+                    <div class="stat-item text-primary"><span>Đang thực hiện:</span> <b id="stat-c3-processing">0</b></div>
+                    <div class="stat-item text-danger"><span>Chưa ai nhận:</span> <b id="stat-c3-pending">0</b></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="search-filter">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="search-input" placeholder="Tìm kiếm công việc...">
+                    </div>
+                    <input type="date" id="filter-date" class="filter-select" style="min-width:140px;">
+                    <select id="filter-shift" class="filter-select">
+                        <option value="">Lọc theo Ca</option>
+                        <option value="1">Ca 1</option>
+                        <option value="2">Ca 2</option>
+                        <option value="3">Ca 3</option>
+                    </select>
+                    <select id="filter-status" class="filter-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="completed">Đã hoàn thành</option>
+                        <option value="pending">Chưa hoàn thành</option>
+                    </select>
+                </div>
+                <!-- Admin add btn -->
+                <button id="add-btn" class="btn btn-primary hidden">
+                    <i data-lucide="plus"></i> Giao Việc Mới
+                </button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <table id="product-table">
+                    <thead>
+                        <tr>
+                            <th>Tên Công Việc</th>
+                            <th>Mô tả / Yêu cầu</th>
+                            <th>Ca Yêu cầu</th>
+                            <th>Người Nhận</th>
+                            <th>Tiến độ</th>
+                            <th>Ngày Giao</th>
+                            <th class="actions-col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="empty-state" class="empty-state hidden">
+                <i data-lucide="inbox" class="empty-icon"></i>
+                <p>Tuyệt vời, không có công việc nào tồn đọng!</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Modal Thêm Giao Việc (Admin Only) -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Bàn Giao Công Việc Mới</h2>
+                <button id="close-modal-btn" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+            <form id="task-form">
+                <div class="form-group">
+                    <label>Tiêu đề công việc <span class="required">*</span></label>
+                    <input type="text" id="task-name" class="form-control" required placeholder="VD: Đăng bài, Dọn dẹp, Check kho...">
+                </div>
+                <div class="form-group">
+                    <label>Mô tả chi tiết / Ghi chú</label>
+                    <textarea id="task-desc" class="form-control" placeholder="Các lưu ý khi làm việc (tùy chọn)" rows="3" style="resize:vertical"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Ngày bàn giao <span class="required">*</span></label>
+                    <input type="date" id="task-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Ca làm việc <span class="required">*</span></label>
+                    <select id="task-shift-input" class="form-control" required>
+                        <option value="1">Giao cho Ca 1 (08:00 - 13:00)</option>
+                        <option value="2">Giao cho Ca 2 (13:00 - 18:00)</option>
+                        <option value="3">Giao cho Ca 3 (18:00 - 23:00)</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-btn" class="btn btn-secondary">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Phát yêu cầu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Trạng thái Upload => Hoàn thành Công Việc -->
+    <div id="update-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cập Nhật Tiến Độ</h2>
+                <button id="close-update-btn" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+            <form id="update-form">
+                <input type="hidden" id="update-task-id">
+                <p style="margin-bottom: 20px; font-size: 14px; color: var(--text-muted);">Đánh dấu bên dưới để xác nhận bạn đã làm xong công việc này và lưu trữ lên hệ thống.</p>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="update-done" required>
+                        <span class="custom-checkbox"></span> Đã hoàn tất công việc
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-update-btn" class="btn btn-secondary">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Xác nhận Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Quản Lý Nhân Viên (Admin Only) -->
+    <div id="users-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Quản Lý Tài Khoản Thuộc Cấp</h2>
+                <button id="close-users-modal-btn" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+            <form id="admin-add-user-form" style="background:var(--bg-color); padding:16px; border-radius:8px; margin-bottom:24px; border: 1px solid var(--border-color);">
+                <h4 style="margin-bottom:12px; color:var(--text-main);">+ Cấp tài khoản mới cho Nhân viên</h4>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div>
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Họ tên nhân viên</label>
+                        <input type="text" id="admin-add-name" required class="form-control" placeholder="Tên hiển thị">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Tài khoản (Username)</label>
+                        <input type="text" id="admin-add-username" required class="form-control" placeholder="Tên đăng nhập">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Mật khẩu</label>
+                        <input type="password" id="admin-add-password" required class="form-control" placeholder="Mật khẩu">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:4px;">Phân quyền</label>
+                        <select id="admin-add-role" class="form-control">
+                            <option value="employee">Nhân viên</option>
+                            <option value="admin">Quản trị viên</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2; margin-top: 4px;">
+                        <button type="submit" class="btn btn-primary w-100">Tạo Tài Khoản Hệ Thống</button>
+                    </div>
+                </div>
+                <div id="admin-reg-error" class="error-text hidden" style="margin-top:8px;">Username đã tồn tại trên hệ thống.</div>
+            </form>
+            <h4 style="margin-bottom:12px; font-size: 15px;">Danh sách hệ thống</h4>
+            <div class="table-container" style="max-height: 250px; overflow-y:auto; box-shadow:none; border:1px solid var(--border-color);">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th style="padding:10px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc;">Họ tên</th>
+                            <th style="padding:10px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc;">Tài khoản</th>
+                            <th style="padding:10px; border-bottom:1px solid var(--border-color); text-align:center; background:#f8fafc;">Quyền</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" id="close-users-btn" class="btn btn-secondary">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Đổi Mật Khẩu -->
+    <div id="change-password-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Đổi Mật Khẩu</h2>
+                <button id="close-change-pass-modal-btn" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+            <form id="change-password-form">
+                <div class="form-group">
+                    <label>Mật khẩu hiện tại <span class="required">*</span></label>
+                    <input type="password" id="old-password" class="form-control" required placeholder="Nhập mật khẩu đang dùng">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu mới <span class="required">*</span></label>
+                    <input type="password" id="new-password" class="form-control" required placeholder="Tối thiểu 6 ký tự">
+                </div>
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu mới <span class="required">*</span></label>
+                    <input type="password" id="confirm-password" class="form-control" required placeholder="Nhập lại mật khẩu mới">
+                </div>
+                <div id="change-pass-error" class="error-text hidden" style="margin-top:10px"></div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-change-pass-btn" class="btn btn-secondary">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật Mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Bảng Lỗi (Violation Log) -->
+    <div id="violations-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2 id="violations-modal-title">Bảng Lỗi & Nhắc Nhở</h2>
+                <div style="display:flex; gap:8px; align-items:center">
+                    <button id="back-to-summary-btn" class="btn btn-secondary btn-sm hidden"><i data-lucide="arrow-left" style="width:14px;height:14px"></i> Quay lại Thống kê</button>
+                    <button id="show-violation-summary-btn" class="btn btn-secondary btn-sm hidden"><i data-lucide="bar-chart-2" style="width:14px;height:14px"></i> Xem Thống kê</button>
+                    <button id="close-violations-modal-btn" class="icon-btn"><i data-lucide="x"></i></button>
+                </div>
+            </div>
+
+            <!-- Form thêm lỗi (Chỉ Admin thấy) -->
+            <div id="admin-violation-section" class="hidden" style="background:#fff7ed; padding:16px; border-radius:8px; margin-bottom:20px; border:1px solid #fed7aa;">
+                <h4 style="margin-bottom:12px; font-size:14px; color:#9a3412;">+ Ghi chú lỗi mới cho nhân viên</h4>
+                <form id="add-violation-form" style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:grid; grid-template-columns: 180px 1fr 130px; gap:12px;">
+                        <select id="violation-employee-select" class="form-control" required>
+                            <option value="">-- Chọn nhân viên --</option>
+                        </select>
+                        <input type="text" id="violation-content" class="form-control" placeholder="Mô tả lỗi mắc phải..." required>
+                        <input type="number" id="violation-fine" class="form-control" placeholder="Tiền phạt (đ)" min="0">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="align-self: flex-end;">Lưu ghi chú</button>
+                </form>
+            </div>
+
+            <div class="table-container" style="max-height: 350px; overflow-y:auto; box-shadow:none; border:1px solid var(--border-color);">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th style="padding:10px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc; font-size:11px;">Thời gian</th>
+                            <th id="th-employee-name" style="padding:10px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc; font-size:11px;">Nhân viên</th>
+                            <th style="padding:10px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc; font-size:11px;">Nội dung lỗi</th>
+                            <th style="padding:10px; border-bottom:1px solid var(--border-color); text-align:right; background:#f8fafc; font-size:11px;">Số tiền</th>
+                            <th id="th-violation-actions" class="hidden" style="padding:10px; border-bottom:1px solid var(--border-color); text-align:right; background:#f8fafc; font-size:11px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="violations-table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Thống kê theo tháng -->
+            <div id="monthly-violation-summary" class="hidden" style="margin-top:20px; padding:12px; background:#f1f5f9; border-radius:8px;">
+                <h4 style="font-size:13px; margin-bottom:10px; color:#475569;"><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:middle"></i> Tổng tiền lỗi theo tháng</h4>
+                <div id="monthly-summary-list" style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="close-violations-btn" class="btn btn-secondary">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thống kê Lỗi (Violation Summary) -->
+    <div id="violation-summary-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap: 15px;">
+                    <h2>Thống kê Lỗi Tất cả Nhân viên</h2>
+                    <input type="month" id="summary-month-filter" class="form-control" style="width:auto; padding: 4px 8px; font-size: 13px;" title="Chọn tháng để lọc">
+                </div>
+                <button id="close-violation-summary-modal-btn" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="table-container" style="box-shadow:none; border:1px solid var(--border-color);">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th style="padding:12px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc;">Nhân viên</th>
+                            <th style="padding:12px; border-bottom:1px solid var(--border-color); text-align:center; background:#f8fafc;">Tổng lỗi</th>
+                            <th style="padding:12px; border-bottom:1px solid var(--border-color); text-align:right; background:#f8fafc;">Tổng tiền</th>
+                            <th style="padding:12px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc;">Lỗi gần nhất</th>
+                            <th style="padding:12px; border-bottom:1px solid var(--border-color); text-align:left; background:#f8fafc;">Ngày ghi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="violation-summary-table-body">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="close-violation-summary-btn" class="btn btn-secondary">Đóng bản tóm tắt</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Dependencies
+/target
+/bin
+/out
+.gradle
+.idea
+.vscode
+*.iml
+*.iws
+*.class
+
+# Node (in case you add it later)
+node_modules/
+npm-debug.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
